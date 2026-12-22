@@ -21,7 +21,7 @@ Stock Plasma battery widgets only read UPower, and UPower does not enumerate the
 ```
 batt.py                            reader (stdlib only, no root once the udev rule is in place)
 tests/test_batt.py                 unit tests for request framing, reply parsing, sysfs scan
-plasmoid/                          KDE Plasma 6 applet (QML)
+plasmoid/                          KDE Plasma 6 applet (QML); reader command configurable in widget settings, defaults to `batt` from PATH
 udev/70-peripherals-battery.rules  grants user access to the keyboard's hidraw node
 ```
 
@@ -41,10 +41,9 @@ because `/dev/hidraw*` is root-only.
 
 See [INSTALL.md](INSTALL.md) for the step-by-step install and the privileges each
 step requires: **root is needed only for the udev rule**; the Plasma widget is
-user-level and `batt.py` then runs as your user.
-
-If the project directory moves, update `scriptPath` at the top of
-`plasmoid/contents/ui/main.qml`.
+user-level and `batt.py` then runs as your user. The widget finds the reader as
+the `batt` command on `PATH` by default, or uses the absolute path you set in
+its configuration page.
 
 ## Tests
 

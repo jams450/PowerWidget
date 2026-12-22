@@ -8,10 +8,13 @@ import org.kde.kirigami as Kirigami
 PlasmoidItem {
     id: root
 
-    // Reader script shipped by the Power-Linux project. Update this path if the
-    // project moves somewhere else.
-    readonly property string scriptPath: "batt.py"
-    readonly property string command: scriptPath + " --json"
+    // Reader script: absolute path from the widget settings, or the "batt"
+    // command from PATH when the setting is empty.
+    readonly property string configuredScript: String(Plasmoid.configuration.scriptPath || "")
+    readonly property string readerCommand: configuredScript.length > 0
+        ? "'" + configuredScript.replace(/'/g, "'\\''") + "'"
+        : "batt"
+    readonly property string command: readerCommand + " --json"
     readonly property int refreshInterval: 60000
 
     property var keyboard: null

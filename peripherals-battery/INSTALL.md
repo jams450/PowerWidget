@@ -11,6 +11,7 @@ panel widget, and states exactly which privileges each step needs.
 | Reload udev rules | **Yes** (`sudo`) | udev runtime state |
 | Install the Plasma widget | No | `~/.local/share/plasma/plasmoids/` |
 | Run `batt.py` (or the widget) | No, once the rule is installed | nothing (read-only) |
+| Symlink `batt` into `~/.local/bin` (widget default lookup) | No | `~/.local/bin/batt` |
 | Remove everything | udev rule needs `sudo`; widget is user-level | |
 
 No system service, no daemon, no setuid binary and no world-readable permission
@@ -86,13 +87,22 @@ kpackagetool6 --type Plasma/Applet --install plasmoid
 
 For a later update of the package use `--upgrade` instead of `--install`.
 
+Then make the reader available to the widget. With no path configured, the
+widget runs the `batt` command from `PATH`; either create a user-level symlink:
+
+```bash
+mkdir -p ~/.local/bin
+ln -sf ~/Proyectos/Power-Linux/peripherals-battery/batt.py ~/.local/bin/batt
+```
+
+and make sure `~/.local/bin` is on your `PATH`, or open the widget settings
+(right-click the widget → **Configure Peripheral Batteries…**) and set **Reader
+script** to the absolute path of `batt.py` (for example
+`$HOME/Proyectos/Power-Linux/peripherals-battery/batt.py`).
+
 Then right-click the panel → **Add Widgets** → **Peripheral Batteries**. The
 compact entry shows keyboard and mouse percentages; hover for the tooltip and
 click for the full readout. It re-reads the devices every 60 seconds.
-
-The widget invokes the script by absolute path (`scriptPath` at the top of
-`plasmoid/contents/ui/main.qml`). If the repository moves, update that constant
-and reinstall with `--upgrade`.
 
 ## 3. Optional checks
 
@@ -122,4 +132,5 @@ sudo udevadm trigger --subsystem-match=hidraw
 | `ROYUAN 2.4G receiver not found` | The dongle is unplugged or the `3151:4011` device is not present (`lsusb`, `ls /sys/class/hidraw/`). |
 | Widget shows nothing for the mouse | The kernel did not expose the peripheral battery; check `ls /sys/class/power_supply/` for a `*-battery` node and `dmesg` for the `kysona` driver. |
 | Widget shows an old value | It polls every 60 s; wait for the next cycle or reopen the popup. |
+| Widget reports `batt` not found / reader error | No reader path is configured and `batt` is not on `PATH`: create the symlink above or set **Reader script** in the widget settings. |
 | `permission denied` persists after installing the rule | Check the tag and ACL: `udevadm info -q all -n /dev/hidraw9 \| grep TAGS` must include `uaccess`, and `getfacl /dev/hidraw9` must list your user. If the tag is missing, the rule file name is numbered 73 or higher or udev was not reloaded; if the ACL is missing, rerun `sudo udevadm trigger --subsystem-match=hidraw` or replug the dongle. |
