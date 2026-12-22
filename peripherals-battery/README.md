@@ -39,27 +39,9 @@ because `/dev/hidraw*` is root-only.
 
 ## Install
 
-1. udev rule (one time, needs root):
-
-   ```bash
-   sudo install -m 644 udev/99-peripherals-battery.rules /etc/udev/rules.d/
-   sudo udevadm control --reload-rules
-   sudo udevadm trigger --subsystem-match=hidraw
-   ```
-
-   Replugging the keyboard dongle has the same effect. Afterwards `./batt.py` must
-   show the keyboard percentage without `sudo`.
-
-2. Plasma widget (user level):
-
-   ```bash
-   kpackagetool6 --type Plasma/Applet --install plasmoid
-   ```
-
-   On a later update, add `--upgrade`. Then right-click the panel → Add Widgets →
-   "Peripheral Batteries". The compact form shows keyboard and mouse percentages
-   and re-reads the devices every 60 s; hover for the tooltip, click for the full
-   readout.
+See [INSTALL.md](INSTALL.md) for the step-by-step install and the privileges each
+step requires: **root is needed only for the udev rule**; the Plasma widget is
+user-level and `batt.py` then runs as your user.
 
 If the project directory moves, update `scriptPath` at the top of
 `plasmoid/contents/ui/main.qml`.
