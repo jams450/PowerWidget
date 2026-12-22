@@ -1,4 +1,0 @@
-# Read access for the ROYUAN 2.4G Wireless Keyboard receiver (3151:4011) on its
-# vendor configuration interface (USB interface 2), so the battery status query
-# (HID feature report opcode 0xF7) works for the logged-in user without root.
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="4011", ATTRS{bInterfaceNumber}=="02", TAG+="uaccess"

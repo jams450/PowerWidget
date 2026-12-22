@@ -1,0 +1,10 @@
+# Read access for the ROYUAN 2.4G Wireless Keyboard receiver (3151:4011) on its
+# vendor configuration interface (USB interface 2), so the battery status query
+# (HID feature report opcode 0xF7) works for the logged-in user without root.
+#
+# Matching uses usb_id properties set by earlier rules: a single rule cannot
+# combine ATTRS{idVendor}/ATTRS{idProduct} (USB device parent) with
+# ATTRS{bInterfaceNumber} (USB interface parent), because all parent match
+# keys in one rule must resolve to the same parent device. Keep this file
+# numbered below 73 so 73-seat-late.rules still schedules the uaccess builtin.
+SUBSYSTEM=="hidraw", ENV{ID_VENDOR_ID}=="3151", ENV{ID_MODEL_ID}=="4011", ENV{ID_USB_INTERFACE_NUM}=="02", TAG+="uaccess"

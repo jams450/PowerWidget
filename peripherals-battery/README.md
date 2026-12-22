@@ -22,7 +22,7 @@ Stock Plasma battery widgets only read UPower, and UPower does not enumerate the
 batt.py                            reader (stdlib only, no root once the udev rule is in place)
 tests/test_batt.py                 unit tests for request framing, reply parsing, sysfs scan
 plasmoid/                          KDE Plasma 6 applet (QML)
-udev/99-peripherals-battery.rules  grants user access to the keyboard's hidraw node
+udev/70-peripherals-battery.rules  grants user access to the keyboard's hidraw node
 ```
 
 ## Command line
@@ -34,7 +34,7 @@ udev/99-peripherals-battery.rules  grants user access to the keyboard's hidraw n
 ```
 
 Before the udev rule is installed, the keyboard line reports
-`permission denied reading /dev/hidraw9; install udev/99-peripherals-battery.rules`
+`permission denied reading /dev/hidraw9; install udev/70-peripherals-battery.rules`
 because `/dev/hidraw*` is root-only.
 
 ## Install

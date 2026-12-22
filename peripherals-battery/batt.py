@@ -33,7 +33,7 @@ ROYUAN_CONFIG_PHYS = "input2"
 HIDRAW_GLOB = "/sys/class/hidraw/hidraw*"
 POWER_SUPPLY_GLOB = "/sys/class/power_supply/*"
 ANSWER_DELAY = 0.06
-INSTALL_HINT = "install udev/99-peripherals-battery.rules"
+INSTALL_HINT = "install udev/70-peripherals-battery.rules"
 
 
 def build_status_request() -> bytearray:

@@ -7,7 +7,7 @@ panel widget, and states exactly which privileges each step needs.
 
 | Step | Root required? | Writes to |
 |---|---|---|
-| Install the udev rule | **Yes** (`sudo`) | `/etc/udev/rules.d/99-peripherals-battery.rules` |
+| Install the udev rule | **Yes** (`sudo`) | `/etc/udev/rules.d/70-peripherals-battery.rules` |
 | Reload udev rules | **Yes** (`sudo`) | udev runtime state |
 | Install the Plasma widget | No | `~/.local/share/plasma/plasmoids/` |
 | Run `batt.py` (or the widget) | No, once the rule is installed | nothing (read-only) |
@@ -37,23 +37,30 @@ it under `/sys/class/power_supply/`, which is world-readable.
 
 Without this rule `/dev/hidraw*` is `crw------- root root`, so the keyboard
 query fails with `permission denied reading /dev/hidrawN; install
-udev/99-peripherals-battery.rules`. The mouse line already works.
+udev/70-peripherals-battery.rules`. The mouse line already works.
 
 From the repository root:
 
 ```bash
 cd ~/Proyectos/Power-Linux/peripherals-battery
-sudo install -m 644 udev/99-peripherals-battery.rules /etc/udev/rules.d/
+sudo install -m 644 udev/70-peripherals-battery.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=hidraw
 ```
 
 Replugging the keyboard dongle has the same effect as the trigger command.
 
+Keep the rule file numbered below 73: systemd's `73-seat-late.rules` schedules
+the `uaccess` builtin for devices tagged `uaccess`, so a higher number (for
+example `99-`) would add the tag too late and no ACL would be applied. The rule
+also matches through `ENV{ID_VENDOR_ID}`, `ENV{ID_MODEL_ID}` and
+`ENV{ID_USB_INTERFACE_NUM}` because a single rule cannot combine `ATTRS`
+keys that live on different parent devices (USB device vs USB interface).
+
 Verify:
 
 ```bash
-udevadm verify udev/99-peripherals-battery.rules   # syntax check
+udevadm verify udev/70-peripherals-battery.rules   # syntax check
 ./batt.py                                          # no sudo
 ```
 
@@ -101,7 +108,7 @@ python3 -m unittest discover -s tests -v   # reader unit tests
 kpackagetool6 --type Plasma/Applet --remove org.local.peripheralsbattery
 
 # udev rule (needs root)
-sudo rm /etc/udev/rules.d/99-peripherals-battery.rules
+sudo rm /etc/udev/rules.d/70-peripherals-battery.rules
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=hidraw
 ```
@@ -115,4 +122,4 @@ sudo udevadm trigger --subsystem-match=hidraw
 | `ROYUAN 2.4G receiver not found` | The dongle is unplugged or the `3151:4011` device is not present (`lsusb`, `ls /sys/class/hidraw/`). |
 | Widget shows nothing for the mouse | The kernel did not expose the peripheral battery; check `ls /sys/class/power_supply/` for a `*-battery` node and `dmesg` for the `kysona` driver. |
 | Widget shows an old value | It polls every 60 s; wait for the next cycle or reopen the popup. |
-| `permission denied` persists after installing the rule | Check the rule matches: `udevadm info -a -n /dev/hidrawN` must show `idVendor 3151`, `idProduct 4011`, `bInterfaceNumber 02` on that node's parents. |
+| `permission denied` persists after installing the rule | Check the tag and ACL: `udevadm info -q all -n /dev/hidraw9 \| grep TAGS` must include `uaccess`, and `getfacl /dev/hidraw9` must list your user. If the tag is missing, the rule file name is numbered 73 or higher or udev was not reloaded; if the ACL is missing, rerun `sudo udevadm trigger --subsystem-match=hidraw` or replug the dongle. |
