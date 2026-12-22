@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "jams450"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Shows battery levels of wireless peripherals attached through 2.4 GHz dongles (ROYUAN keyboard, kernel-exposed mice)",
+        "EnabledByDefault": true,
+        "Icon": "input-keyboard",
+        "Id": "org.local.peripheralsbattery",
+        "License": "MIT",
+        "Name": "Peripheral Batteries",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
